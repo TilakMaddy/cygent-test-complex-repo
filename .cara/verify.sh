@@ -48,11 +48,6 @@ echo "--- Go modules (GOPATH=$GOPATH) ---"
 check "gorilla/mux module"        "$GOPATH/pkg/mod/github.com/gorilla/mux*"
 
 echo ""
-echo "--- npm global (/usr/local) ---"
-check "tsx package"                "/usr/local/lib/node_modules/tsx/"
-check "tsx binary"                 "/usr/local/bin/tsx"
-
-echo ""
 echo "========================================"
 echo " 2. LSP CHECKS — can tools resolve deps?"
 echo "========================================"

@@ -28,9 +28,4 @@ cargo build
 echo "OK"
 
 echo ""
-echo "=== npm global (tsx) ==="
-npm install -g tsx
-echo "OK"
-
-echo ""
 echo "ALL BUILDS DONE"

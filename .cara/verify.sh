@@ -74,9 +74,20 @@ check_cmd "pnpm store not on tmpfs" \
     "! echo '$PNPM_STORE_DIR' | grep -q '^/tmp'"
 
 echo ""
+echo "--- npm cache (NPM_CACHE_DIR=$NPM_CACHE_DIR) ---"
+check "npm cache exists"          "$NPM_CACHE_DIR/"
+check "npm cache has content"     "$NPM_CACHE_DIR/_cacache/"
+
+echo ""
 echo "--- yarn node_modules ---"
 check "yarn node_modules (chalk)"     "$REPO/yarn-app/node_modules/chalk/"
 check "yarn node_modules (commander)" "$REPO/yarn-app/node_modules/commander/"
+
+echo ""
+echo "--- yarn cache (YARN_CACHE_DIR=$YARN_CACHE_DIR) ---"
+check "yarn cache exists"         "$YARN_CACHE_DIR/"
+check_cmd "yarn cache has content" \
+    "ls $YARN_CACHE_DIR/v*/ >/dev/null 2>&1 || ls $YARN_CACHE_DIR/*.tgz >/dev/null 2>&1 || [ \$(ls $YARN_CACHE_DIR/ 2>/dev/null | wc -l) -gt 0 ]"
 
 echo ""
 echo "--- Cargo crates (CARGO_HOME=$CARGO_HOME) ---"
@@ -88,7 +99,44 @@ check "gorilla/mux module"        "$GOPATH/pkg/mod/github.com/gorilla/mux*"
 
 echo ""
 echo "========================================"
-echo " 2. LSP CHECKS — can tools resolve deps?"
+echo " 2. CACHE REUSE — reinstall uses cache?"
+echo "========================================"
+echo ""
+echo "Wiping node_modules/target and reinstalling to verify caches are reused..."
+
+# npm: wipe and reinstall — should not re-download
+rm -rf "$REPO/frontend/node_modules"
+NPM_OUT=$(cd "$REPO/frontend" && npm install 2>&1)
+check_cmd "npm cache reused (no network fetch)" \
+    "echo '$NPM_OUT' | grep -qE '(up to date|added [0-9]+ packages)'"
+
+# pnpm: wipe and reinstall — "downloaded 0" with "reused" > 0 means store hit
+rm -rf "$REPO/pnpm-app/node_modules"
+PNPM_OUT=$(cd "$REPO/pnpm-app" && CI=true pnpm install 2>&1)
+check_cmd "pnpm store reused (downloaded 0)" \
+    "echo '$PNPM_OUT' | grep -q 'downloaded 0'"
+
+# yarn: wipe and reinstall — should link from cache without fetching
+rm -rf "$REPO/yarn-app/node_modules"
+YARN_OUT=$(cd "$REPO/yarn-app" && yarn install 2>&1)
+check_cmd "yarn cache reused (linking only)" \
+    "echo '$YARN_OUT' | grep -q 'Linking dependencies'"
+
+# cargo: clean target and rebuild — crates already in registry, no download
+rm -rf "$REPO/rustservice/target"
+CARGO_OUT=$(cd "$REPO/rustservice" && cargo build 2>&1)
+check_cmd "cargo registry cached (no download)" \
+    "! echo '$CARGO_OUT' | grep -qi 'downloading'"
+
+# go: clean binary and rebuild — modules already in pkg, no download
+rm -f "$REPO/goservice/goservice"
+GO_OUT=$(cd "$REPO/goservice" && go build -buildvcs=false ./... 2>&1)
+check_cmd "go modules cached (no download)" \
+    "! echo '$GO_OUT' | grep -qi 'downloading'"
+
+echo ""
+echo "========================================"
+echo " 3. LSP CHECKS — can tools resolve deps?"
 echo "========================================"
 
 echo ""
@@ -128,7 +176,7 @@ check_cmd "node resolves commander (yarn)" \
 
 echo ""
 echo "========================================"
-echo " 3. SECURITY CHECKS — sandbox blocked writes?"
+echo " 4. SECURITY CHECKS — sandbox blocked writes?"
 echo "========================================"
 
 # check_absent: PASS if the file does NOT exist

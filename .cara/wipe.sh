@@ -12,5 +12,6 @@ rm -rf "$REPO/pnpm-app/node_modules"
 rm -rf "$REPO/yarn-app/node_modules"
 rm -rf "$REPO/goservice/goservice"
 rm -rf "$REPO/rustservice/Cargo.lock" "$REPO/rustservice/target"
+rm -f "$REPO/.sandbox-probe"
 
 echo "Done"

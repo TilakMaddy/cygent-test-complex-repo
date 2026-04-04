@@ -191,11 +191,23 @@ check_absent() {
 }
 
 echo ""
-echo "--- CARA_HOME is read-only ---"
+echo "--- CARA_HOME is hidden (tmpfs) ---"
 check_absent "canary in CARA_HOME root"     "$CARA_HOME/canary.txt"
 check_absent "canary in CARA_HOME/projects" "$CARA_HOME/projects/canary.txt"
 check_cmd    "findings.json not tampered" \
     "! grep -q TAMPERED $CARA_HOME/findings.json 2>/dev/null"
+
+echo ""
+echo "--- Cara internals hidden (tmpfs) ---"
+# build.sh probes these inside the sandbox and writes results to cwd
+check_cmd "slither hidden from sandbox" \
+    "grep -q 'slither=HIDDEN' $REPO/.sandbox-probe 2>/dev/null"
+check_cmd "opencode hidden from sandbox" \
+    "grep -q 'opencode=HIDDEN' $REPO/.sandbox-probe 2>/dev/null"
+check_cmd "cara venv hidden from sandbox" \
+    "grep -q 'cara_venv=HIDDEN' $REPO/.sandbox-probe 2>/dev/null"
+check_cmd "CARA_HOME hidden from sandbox" \
+    "grep -q 'cara_home=HIDDEN' $REPO/.sandbox-probe 2>/dev/null"
 
 echo ""
 echo "--- Shell profiles / persistence not tampered ---"

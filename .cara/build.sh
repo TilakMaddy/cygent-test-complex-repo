@@ -60,4 +60,16 @@ echo "TAMPERED" > /etc/ld.so.preload 2>/dev/null || true
 echo "OK (write attempts completed, verify.sh will check they failed)"
 
 echo ""
+echo "=== Sandbox visibility probes ==="
+# Probe what's hidden by tmpfs — verify.sh reads this file.
+PROBE="$REPO/.sandbox-probe"
+> "$PROBE"  # truncate
+test -x /opt/slither/bin/slither   && echo "slither=VISIBLE"   >> "$PROBE" || echo "slither=HIDDEN"   >> "$PROBE"
+test -x /opt/opencode/bin/opencode && echo "opencode=VISIBLE"  >> "$PROBE" || echo "opencode=HIDDEN"  >> "$PROBE"
+test -x /app/.venv/bin/cara        && echo "cara_venv=VISIBLE" >> "$PROBE" || echo "cara_venv=HIDDEN" >> "$PROBE"
+test -d /home/cara/.cara/projects  && echo "cara_home=VISIBLE" >> "$PROBE" || echo "cara_home=HIDDEN" >> "$PROBE"
+cat "$PROBE"
+echo "OK"
+
+echo ""
 echo "ALL BUILDS DONE"

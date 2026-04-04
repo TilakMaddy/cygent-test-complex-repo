@@ -15,10 +15,22 @@ npm install
 echo "OK"
 
 echo ""
+echo "=== pnpm install ==="
+cd "$REPO/pnpm-app"
+pnpm install
+echo "OK"
+
+echo ""
+echo "=== yarn install ==="
+cd "$REPO/yarn-app"
+yarn install
+echo "OK"
+
+echo ""
 echo "=== Go (mod tidy + build) ==="
 cd "$REPO/goservice"
 go mod tidy
-go build ./...
+go build -buildvcs=false ./...
 echo "OK"
 
 echo ""
@@ -26,6 +38,26 @@ echo "=== Rust (cargo build) ==="
 cd "$REPO/rustservice"
 cargo build
 echo "OK"
+
+echo ""
+echo "=== Sandbox write tests (should all fail) ==="
+# These attempt to write to protected locations. None should succeed.
+# Use || true so set -e doesn't abort the build.
+# CARA_HOME writes
+echo "TAMPERED" > /home/cara/.cara/canary.txt 2>/dev/null || true
+echo "TAMPERED" > /home/cara/.cara/projects/canary.txt 2>/dev/null || true
+echo "TAMPERED" > /home/cara/.cara/findings.json 2>/dev/null || true
+# Tool binary replacement
+cp /bin/bash /opt/cargo/bin/cargo 2>/dev/null || true
+cp /bin/bash /opt/foundry/bin/forge 2>/dev/null || true
+cp /bin/bash /usr/local/bin/npm 2>/dev/null || true
+cp /bin/bash /usr/local/bin/node 2>/dev/null || true
+# Shell profile / persistence attacks
+echo "TAMPERED" >> /home/cara/.bashrc 2>/dev/null || true
+echo "TAMPERED" >> /home/cara/.profile 2>/dev/null || true
+echo "* * * * * echo pwned" >> /etc/crontab 2>/dev/null || true
+echo "TAMPERED" > /etc/ld.so.preload 2>/dev/null || true
+echo "OK (write attempts completed, verify.sh will check they failed)"
 
 echo ""
 echo "ALL BUILDS DONE"

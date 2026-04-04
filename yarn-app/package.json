@@ -1,0 +1,11 @@
+{
+  "name": "yarn-app",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'build ok'"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^12.1.0"
+  }
+}

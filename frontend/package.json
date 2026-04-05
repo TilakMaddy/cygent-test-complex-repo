@@ -2,14 +2,22 @@
   "name": "frontend",
   "version": "1.0.0",
   "scripts": {
-    "build": "echo 'build ok'",
+    "build": "tsc",
+    "start": "node dist/App.js",
     "test": "echo 'test ok'"
   },
   "dependencies": {
+    "ejs": "^3.1.9",
     "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.0",
     "lodash": "^4.17.21"
   },
   "devDependencies": {
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/lodash": "^4.17.0",
+    "@types/node": "^20.0.0",
     "typescript": "^5.0.0"
   }
 }

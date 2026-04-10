@@ -274,6 +274,7 @@ docs/build/
 # Custom build artifacts (adjust as needed)
 .cara/build/
 .cara/cache/
+.sandbox-probe
 
 # Binary outputs
 */target/release/

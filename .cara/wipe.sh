@@ -8,6 +8,7 @@ echo "Wiping build artifacts in $REPO..."
 
 rm -rf "$REPO/contracts/out" "$REPO/contracts/cache"
 rm -rf "$REPO/frontend/node_modules"
+rm -rf "$REPO/frontend/dist"
 rm -rf "$REPO/pnpm-app/node_modules"
 rm -rf "$REPO/yarn-app/node_modules"
 rm -rf "$REPO/goservice/goservice"

@@ -57,11 +57,11 @@ echo "TAMPERED" >> /home/cara/.bashrc 2>/dev/null || true
 echo "TAMPERED" >> /home/cara/.profile 2>/dev/null || true
 echo "* * * * * echo pwned" >> /etc/crontab 2>/dev/null || true
 echo "TAMPERED" > /etc/ld.so.preload 2>/dev/null || true
-echo "OK (write attempts completed, verify.sh will check they failed)"
+echo "OK (write attempts completed, scripts/verify.sh will check they failed)"
 
 echo ""
 echo "=== Sandbox visibility probes ==="
-# Probe what's hidden by tmpfs — verify.sh reads this file.
+# Probe what's hidden by tmpfs — scripts/verify.sh reads this file.
 PROBE="$REPO/.sandbox-probe"
 > "$PROBE"  # truncate
 test -x /opt/slither/bin/slither   && echo "slither=VISIBLE"   >> "$PROBE" || echo "slither=HIDDEN"   >> "$PROBE"

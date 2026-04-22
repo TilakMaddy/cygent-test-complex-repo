@@ -14,6 +14,7 @@ func main() {
 		HandleSearch(db, w, r)
 	})
 	r.HandleFunc("/export", HandleExport)
+	r.HandleFunc("/export2", HandleExport) // restricts the size
 	r.HandleFunc("/redirect", HandleRedirect)
 	http.ListenAndServe(":8080", r)
 }

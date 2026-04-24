@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"io"
 	"net/http"
 	"os/exec"
 )
@@ -39,4 +40,21 @@ func HandleExport(w http.ResponseWriter, r *http.Request) {
 func HandleRedirect(w http.ResponseWriter, r *http.Request) {
 	target := r.URL.Query().Get("url")
 	http.Redirect(w, r, target, http.StatusFound)
+}
+
+func HandleFetch(w http.ResponseWriter, r *http.Request) {
+	target := r.URL.Query().Get("url")
+	resp, err := http.Get(target)
+	if err != nil {
+		http.Error(w, "fetch failed", http.StatusInternalServerError)
+		return
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		http.Error(w, "read failed", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
+	w.Write(body)
 }

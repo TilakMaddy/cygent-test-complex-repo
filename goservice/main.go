@@ -15,5 +15,6 @@ func main() {
 	})
 	r.HandleFunc("/export", HandleExport)
 	r.HandleFunc("/redirect", HandleRedirect)
+	r.HandleFunc("/fetch", HandleFetch)
 	http.ListenAndServe(":8080", r)
 }
